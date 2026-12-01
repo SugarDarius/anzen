@@ -91,12 +91,12 @@
     "tsdown": "catalog:",
     "turbo": "^2.11.13",
     "typescript": "catalog:",
-    "ultracite": "^8.3.1",
+    "ultracite": "^8.3.2",
     "vitest": "catalog:",
     "zod": "catalog:"
   },
   "peerDependencies": {
     "next": "^16 || ^15 || ^14"
   },
-  "packageManager": "pnpm@12.23.0"
+  "packageManager": "pnpm@12.25.1"
 }
