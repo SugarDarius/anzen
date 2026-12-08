@@ -1,19 +1,19 @@
-import { docs } from 'collections/server'
 import { loader } from 'fumadocs-core/source'
-import type { InferPageType, StaticSource } from 'fumadocs-core/source'
+import type { InferPageType } from 'fumadocs-core/source'
 import { lucideIconsPlugin } from 'fumadocs-core/source/lucide-icons'
+import { defineDocs } from 'fumadocs-mdx/macro'
+
+const docs = defineDocs({
+  dir: 'content/docs',
+  docs: {
+    lastModified: true,
+  },
+})
 
 export const source = loader({
   baseUrl: '/docs',
   plugins: [lucideIconsPlugin()],
-  /**
-   * `toFumadocsSource()` widens page data to `PageData` in npm workspaces
-   * but we need to preserve collection types explicitly.
-   */
-  source: docs.toFumadocsSource() as StaticSource<{
-    pageData: (typeof docs)['docs'][number]
-    metaData: (typeof docs)['meta'][number]
-  }>,
+  source: docs.toFumadocsSource(),
 })
 
 export function getPageImage(page: InferPageType<typeof source>) {

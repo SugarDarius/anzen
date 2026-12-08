@@ -51,14 +51,14 @@ export default async function Page(props: PageProps<'/docs/[[...slug]]'>) {
     notFound()
   }
 
-  const MDXRenderer = page.data.body
+  const { body: MDXRenderer, toc } = await page.data.load()
   const githubUrl = `${siteConfig.github.url}/blob/main/www/content/docs/${page.path}`
 
   const neighbours = findNeighbour(source.pageTree, page.url)
 
   return (
     <DocsPage
-      toc={page.data.toc}
+      toc={toc}
       full={page.data.full}
       breadcrumb={{ enabled: true }}
       className='relative'
@@ -113,7 +113,7 @@ export default async function Page(props: PageProps<'/docs/[[...slug]]'>) {
         enabled: true,
       }}
     >
-      <div className='absolute top-0 right-0 left-0 h-[84px] w-full'>
+      <div className='absolute top-0 right-0 left-0 h-21 w-full'>
         <div className='absolute inset-0'>
           <RetroGrid />
         </div>
