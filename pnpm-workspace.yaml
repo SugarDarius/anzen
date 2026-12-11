@@ -8,7 +8,7 @@ allowBuilds:
   unrs-resolver: true
 
 catalog:
-  '@types/node': ^26.6.11
+  '@types/node': ^26.6.12
   '@types/react': ^19.3.3
   'react': ^19.3.1
   'decoders': ^2.13.0
