@@ -9,7 +9,7 @@ allowBuilds:
 
 catalog:
   '@types/node': ^26.6.12
-  '@types/react': ^19.3.3
+  '@types/react': ^19.3.4
   'react': ^19.3.1
   'decoders': ^2.13.0
   'typescript': ^7.0.2

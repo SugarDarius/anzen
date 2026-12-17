@@ -358,8 +358,8 @@ export function PageActions({
       </div>
       <PopoverContent
         className='flex flex-col rounded-md'
-        side='bottom'
         align='end'
+        sideOffset={8}
       >
         <button
           disabled={loading}
