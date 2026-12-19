@@ -89,7 +89,7 @@
     "react": "catalog:",
     "release-it": "^21.3.0",
     "tsdown": "catalog:",
-    "turbo": "^2.11.16",
+    "turbo": "^2.11.17",
     "typescript": "catalog:",
     "ultracite": "^8.3.2",
     "vitest": "catalog:",
