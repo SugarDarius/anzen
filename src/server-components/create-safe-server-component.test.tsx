@@ -37,6 +37,7 @@ describe('createSafePageServerComponent - default context', () => {
   test('provides default context', async () => {
     const Page = createSafePageServerComponent({}, async (ctx) => {
       expectTypeOf(ctx).toEqualTypeOf<DefaultPageContext>()
+
       expect(ctx.id).toBe(DEFAULT_PAGE_ID)
 
       return <div>Hello, world!</div>
@@ -54,9 +55,11 @@ describe('createSafePageServerComponent - default context', () => {
 
 describe('createSafePageServerComponent - id customization', () => {
   let logSpy: ReturnType<typeof vi.spyOn>
+
   beforeEach(() => {
     logSpy = vi.spyOn(console, 'log').mockImplementation(() => {})
   })
+
   afterEach(() => {
     logSpy.mockRestore()
   })
@@ -64,7 +67,9 @@ describe('createSafePageServerComponent - id customization', () => {
   test('should use default id if not provided', async () => {
     const Page = createSafePageServerComponent({}, async ({ id }) => {
       expectTypeOf(id).toEqualTypeOf<string>()
+
       expect(id).toBe(DEFAULT_PAGE_ID)
+
       return <div>Hello, world!</div>
     })
 
@@ -84,7 +89,9 @@ describe('createSafePageServerComponent - id customization', () => {
       { id: pageId },
       async ({ id }) => {
         expectTypeOf(id).toEqualTypeOf<string>()
+
         expect(id).toBe('custom-page-id')
+
         return <div>Hello, world!</div>
       },
     )
@@ -118,6 +125,7 @@ describe('createSafePageServerComponent - authorize', () => {
             name: string
           }
         }>()
+
         expect(auth.user.id).toBe(user.id)
         expect(auth.user.name).toBe(user.name)
 
@@ -159,6 +167,7 @@ describe('createSafePageServerComponent - authorize', () => {
         authorize: async ({ segments, searchParams }) => {
           expect(segments.id).toBe('test-id')
           expect(searchParams.query).toBe('test-query')
+
           return { authorized: true }
         },
         searchParams: { query: string },
@@ -168,6 +177,7 @@ describe('createSafePageServerComponent - authorize', () => {
         expectTypeOf(auth).toEqualTypeOf<{
           authorized: boolean
         }>()
+
         return <div>Authorized</div>
       },
     )
@@ -223,9 +233,11 @@ describe('createSafePageServerComponent - on error', () => {
 
 describe('createSafePageServerComponent - Next.js native errors logging', () => {
   let errorSpy: ReturnType<typeof vi.spyOn>
+
   beforeEach(() => {
     errorSpy = vi.spyOn(console, 'error').mockImplementation(() => {})
   })
+
   afterEach(() => {
     errorSpy.mockRestore()
   })
@@ -718,6 +730,7 @@ describe('createSafeLayoutServerComponent - default context', () => {
   test('provides default context', async () => {
     const Layout = createSafeLayoutServerComponent({}, async (ctx) => {
       expectTypeOf(ctx).toEqualTypeOf<DefaultLayoutContext>()
+
       expect(ctx.id).toBe(DEFAULT_LAYOUT_ID)
       expect(ctx.children).toBeDefined()
 
@@ -736,9 +749,11 @@ describe('createSafeLayoutServerComponent - default context', () => {
 
 describe('createSafeLayoutServerComponent - id customization', () => {
   let logSpy: ReturnType<typeof vi.spyOn>
+
   beforeEach(() => {
     logSpy = vi.spyOn(console, 'log').mockImplementation(() => {})
   })
+
   afterEach(() => {
     logSpy.mockRestore()
   })
@@ -746,7 +761,9 @@ describe('createSafeLayoutServerComponent - id customization', () => {
   test('should use default id if not provided', async () => {
     const Layout = createSafeLayoutServerComponent({}, async ({ id }) => {
       expectTypeOf(id).toEqualTypeOf<string>()
+
       expect(id).toBe(DEFAULT_LAYOUT_ID)
+
       return <div>Layout</div>
     })
 
@@ -766,7 +783,9 @@ describe('createSafeLayoutServerComponent - id customization', () => {
       { id: layoutId },
       async ({ id }) => {
         expectTypeOf(id).toEqualTypeOf<string>()
+
         expect(id).toBe('custom-layout-id')
+
         return <div>Layout</div>
       },
     )
@@ -800,6 +819,7 @@ describe('createSafeLayoutServerComponent - authorize', () => {
             name: string
           }
         }>()
+
         expect(auth.user.id).toBe(user.id)
         expect(auth.user.name).toBe(user.name)
 
@@ -845,6 +865,7 @@ describe('createSafeLayoutServerComponent - authorize', () => {
       {
         authorize: async ({ segments }) => {
           expect(segments.id).toBe('test-id')
+
           return { authorized: true }
         },
         segments: { id: string },
@@ -853,6 +874,7 @@ describe('createSafeLayoutServerComponent - authorize', () => {
         expectTypeOf(auth).toEqualTypeOf<{
           authorized: boolean
         }>()
+
         return <div>{children}</div>
       },
     )
@@ -908,9 +930,11 @@ describe('createSafeLayoutServerComponent - on error', () => {
 
 describe('createSafeLayoutServerComponent - Next.js native errors logging', () => {
   let errorSpy: ReturnType<typeof vi.spyOn>
+
   beforeEach(() => {
     errorSpy = vi.spyOn(console, 'error').mockImplementation(() => {})
   })
+
   afterEach(() => {
     errorSpy.mockRestore()
   })
@@ -1226,6 +1250,7 @@ describe('createSafeLayoutServerComponent - experimental slots', () => {
           analytics: React.ReactNode
           teams: React.ReactNode
         }>()
+
         expect(experimental_slots).toBeDefined()
         expect(experimental_slots.analytics).toBeDefined()
         expect(experimental_slots.teams).toBeDefined()
@@ -1261,6 +1286,7 @@ describe('createSafeLayoutServerComponent - experimental slots', () => {
           analytics: React.ReactNode
           teams: React.ReactNode
         }>()
+
         return (
           <div>
             {experimental_slots.analytics}
@@ -1367,6 +1393,7 @@ describe('createSafeLayoutServerComponent - experimental slots', () => {
         expectTypeOf(experimental_slots).toEqualTypeOf<{
           analytics: React.ReactNode
         }>()
+
         return (
           <div>
             {experimental_slots.analytics}
@@ -1389,6 +1416,7 @@ describe('createSafeLayoutServerComponent - experimental slots', () => {
   test('does not include slots in context when `experimental_slots` is not defined', async () => {
     const Layout = createSafeLayoutServerComponent({}, async (ctx) => {
       expectTypeOf(ctx).toEqualTypeOf<DefaultLayoutContext>()
+
       expect('experimental_slots' in ctx).toBeFalsy()
 
       return <div>{ctx.children}</div>
@@ -1411,7 +1439,9 @@ describe('createSafeLayoutServerComponent - experimental slots', () => {
       async ({ experimental_slots, children }) => {
         // oxlint-disable-next-line @typescript-eslint/no-empty-object-type typescript/ban-types
         expectTypeOf(experimental_slots).toEqualTypeOf<{}>()
+
         expect(experimental_slots).toStrictEqual({})
+
         return <div>{children}</div>
       },
     )

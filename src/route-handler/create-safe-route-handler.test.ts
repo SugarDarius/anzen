@@ -19,6 +19,7 @@ describe('default context', () => {
         readonly id: string
         readonly url: URL
       }>()
+
       expect(ctx.id).toBe(DEFAULT_ID)
       expect(ctx.url).toBeInstanceOf(URL)
       expect(ctx.url.href).toBe('http://localhost:3000/')
@@ -45,18 +46,22 @@ describe('Extends Request type gracefully - convenience purpose for extending Ne
       {
         authorize: async ({ req }) => {
           expectTypeOf(req).toEqualTypeOf<Request>()
+
           return { user: 'John Doe' }
         },
         id: 'extends-request-type',
       },
       async (ctx, req: NRequest) => {
         expectTypeOf(req).toEqualTypeOf<NRequest>()
+
         expect(req.cookies()).toBe('cookies')
 
         expectTypeOf(ctx.auth).toEqualTypeOf<{
           user: string
         }>()
+
         expect(ctx.auth.user).toBe('John Doe')
+
         return Response.json({ message: 'Hello, world!' }, { status: 200 })
       },
     )
@@ -69,9 +74,11 @@ describe('Extends Request type gracefully - convenience purpose for extending Ne
 
 describe('id customization', () => {
   let logSpy: ReturnType<typeof vi.spyOn>
+
   beforeEach(() => {
     logSpy = vi.spyOn(console, 'log').mockImplementation(() => {})
   })
+
   afterEach(() => {
     logSpy.mockRestore()
   })
@@ -79,7 +86,9 @@ describe('id customization', () => {
   test('should use default id if not provided', async () => {
     const GET = createSafeRouteHandler({}, async ({ id }) => {
       expectTypeOf(id).toEqualTypeOf<string>()
+
       expect(id).toBe(DEFAULT_ID)
+
       return Response.json({ message: 'Hello, world!' }, { status: 200 })
     })
 
@@ -95,7 +104,9 @@ describe('id customization', () => {
     const handlerId = 'custom-id'
     const GET = createSafeRouteHandler({ id: handlerId }, async ({ id }) => {
       expectTypeOf(id).toEqualTypeOf<string>()
+
       expect(id).toBe('custom-id')
+
       return Response.json({ message: 'Hello, world!' }, { status: 200 })
     })
 
@@ -126,6 +137,7 @@ describe('authorize', () => {
             name: string
           }
         }>()
+
         expect(auth.user.id).toBe(user.id)
         expect(auth.user.name).toBe(user.name)
 
@@ -162,6 +174,7 @@ describe('authorize', () => {
       {
         authorize: async ({ req }) => {
           await expect(req.json()).resolves.toBeDefined()
+
           return { authorized: true }
         },
         body: object({
@@ -191,8 +204,10 @@ describe('authorize', () => {
             id: string
             page: number
           }>()
+
           expect(segments.id).toBe('suzuka')
           expect(segments.page).toBe(256)
+
           return { authorized: true }
         },
         segments: { id: string, page: numeric },
@@ -216,8 +231,10 @@ describe('authorize', () => {
             query: string
             page: number
           }>()
+
           expect(searchParams.query).toBe('luke')
           expect(searchParams.page).toBe(2)
+
           return { authorized: true }
         },
         searchParams: { page: numeric, query: string },
@@ -244,8 +261,10 @@ describe('authorize', () => {
             name: string
             model: string
           }>()
+
           expect(body.name).toBe('Luke Skywalker')
           expect(body.model).toBe('X-Wing')
+
           return { authorized: true }
         },
         body: bodySchema,
@@ -273,8 +292,10 @@ describe('authorize', () => {
             id: string
             message: string
           }>()
+
           expect(formData.id).toBe('408f1c9d-25b7-4e0a-b491-1a0b14999fc8')
           expect(formData.message).toBe('This is a tweet!')
+
           return { authorized: true }
         },
         formData: {
@@ -370,8 +391,10 @@ describe('authorize', () => {
         authorize: async ({ id, url }) => {
           expectTypeOf(id).toEqualTypeOf<string>()
           expectTypeOf(url).toEqualTypeOf<URL>()
+
           expect(id).toBe(customId)
           expect(url.href).toBe('http://localhost:3000/')
+
           return { authorized: true }
         },
         id: customId,
@@ -466,6 +489,7 @@ describe('authorize', () => {
     )
 
     const request = new Request('http://localhost:3000/')
+
     await expect(GET(request, { params: undefined })).rejects.toBe(
       redirectError,
     )
@@ -487,6 +511,7 @@ describe('authorize', () => {
     )
 
     const request = new Request('http://localhost:3000/')
+
     await expect(GET(request, { params: undefined })).rejects.toBe(
       notFoundError,
     )
@@ -508,6 +533,7 @@ describe('authorize', () => {
     )
 
     const request = new Request('http://localhost:3000/')
+
     await expect(GET(request, { params: undefined })).rejects.toBe(
       unauthorizedError,
     )
@@ -553,9 +579,11 @@ describe('on error response', () => {
 
 describe('Next.js native errors logging', () => {
   let errorSpy: ReturnType<typeof vi.spyOn>
+
   beforeEach(() => {
     errorSpy = vi.spyOn(console, 'error').mockImplementation(() => {})
   })
+
   afterEach(() => {
     errorSpy.mockRestore()
   })
@@ -574,6 +602,7 @@ describe('Next.js native errors logging', () => {
     )
 
     const request = new Request('http://localhost:3000/')
+
     await expect(GET(request, { params: undefined })).rejects.toThrow(
       'NEXT_REDIRECT',
     )
@@ -598,6 +627,7 @@ describe('Next.js native errors logging', () => {
     )
 
     const request = new Request('http://localhost:3000/')
+
     await expect(GET(request, { params: undefined })).rejects.toThrow(
       'NEXT_NOT_FOUND',
     )
@@ -622,6 +652,7 @@ describe('Next.js native errors logging', () => {
     )
 
     const request = new Request('http://localhost:3000/')
+
     await expect(GET(request, { params: undefined })).rejects.toThrow(
       'NEXT_FORBIDDEN',
     )
@@ -646,6 +677,7 @@ describe('Next.js native errors logging', () => {
     )
 
     const request = new Request('http://localhost:3000/')
+
     await expect(GET(request, { params: undefined })).rejects.toThrow(
       'NEXT_UNAUTHORIZED',
     )
@@ -732,6 +764,7 @@ describe('route dynamic segments validation', () => {
       {
         onSegmentsValidationErrorResponse: (issues) => {
           expect(issues).toHaveLength(2)
+
           return new Response('Custom error', { status: 400 })
         },
         segments: { id: string, page: numeric },
@@ -821,6 +854,7 @@ describe('URL search params validation', () => {
     )
     const response = await GET(request, { params: undefined })
     const data = await response.json()
+
     expect(response.status).toBe(200)
     expect(data).toStrictEqual({ query: ['luke', 'anakin'] })
   })
@@ -846,6 +880,7 @@ describe('URL search params validation', () => {
       {
         onSearchParamsValidationErrorResponse: (issues) => {
           expect(issues).toHaveLength(2)
+
           return new Response('Custom error', { status: 400 })
         },
         searchParams: { page: numeric, query: string },
@@ -948,6 +983,7 @@ describe('request body validation', () => {
         body: bodySchema,
         onBodyValidationErrorResponse: (issues) => {
           expect(issues).toHaveLength(3)
+
           return new Response('Custom error', { status: 400 })
         },
       },
@@ -1009,6 +1045,7 @@ describe('request body validation', () => {
       },
       async ({ body }, req) => {
         await expect(req.json()).resolves.toBeDefined()
+
         return Response.json(body, { status: 200 })
       },
     )
@@ -1114,6 +1151,7 @@ describe('request form data validation', () => {
         },
         onFormDataValidationErrorResponse: (issues) => {
           expect(issues).toHaveLength(2)
+
           return new Response('Custom error', { status: 400 })
         },
       },
@@ -1372,6 +1410,7 @@ describe('combined validations - ordered', () => {
     })
 
     const data = await response.text()
+
     expect(response.status).toBe(400)
     expect(data).toBe('Invalid body')
   })

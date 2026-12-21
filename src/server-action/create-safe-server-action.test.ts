@@ -28,7 +28,9 @@ describe('default context', () => {
         readonly id: string
         readonly tagErr: (code: string, ctx: ServerActionErrorContext) => never
       }>()
+
       expect(ctx.id).toBe(DEFAULT_ACTION_ID)
+
       return { ok: true }
     })
 
@@ -47,9 +49,11 @@ describe('default context', () => {
 
 describe('id customization', () => {
   let logSpy: ReturnType<typeof vi.spyOn>
+
   beforeEach(() => {
     logSpy = vi.spyOn(console, 'log').mockImplementation(() => {})
   })
+
   afterEach(() => {
     logSpy.mockRestore()
   })
@@ -98,7 +102,9 @@ describe('authorize', () => {
             name: string
           }
         }>()
+
         expect(auth.user).toStrictEqual(user)
+
         return { greeting: auth.user.name }
       },
     )
@@ -116,7 +122,9 @@ describe('authorize', () => {
       {
         authorize: async (params) => {
           expectTypeOf(params).toEqualTypeOf<{ readonly id: string }>()
+
           expect(params.id).toBe('auth-id-test')
+
           return { role: 'admin' }
         },
         id: 'auth-id-test',
@@ -125,6 +133,7 @@ describe('authorize', () => {
     )
 
     const result = await action()
+
     expect(result).toStrictEqual({
       output: { role: 'admin' },
       success: true,
@@ -137,6 +146,7 @@ describe('authorize', () => {
         authorize: async (params) => {
           expect(params.id).toBe('auth-with-input')
           expect(params.input.resourceId).toBe('res-1')
+
           return { ok: true as const }
         },
         id: 'auth-with-input',
@@ -148,6 +158,7 @@ describe('authorize', () => {
     )
 
     const result = await action({ resourceId: 'res-1' })
+
     expect(result).toStrictEqual({
       output: {
         auth: { ok: true },
@@ -195,6 +206,7 @@ describe('authorize', () => {
     )
 
     const result = await action()
+
     expect(result).toStrictEqual({
       error: {
         code: 'UNAUTHORIZED_ERROR',
@@ -243,9 +255,11 @@ describe('authorize', () => {
 
 describe('handler execution', () => {
   let errorSpy: ReturnType<typeof vi.spyOn>
+
   beforeEach(() => {
     errorSpy = vi.spyOn(console, 'error').mockImplementation(() => {})
   })
+
   afterEach(() => {
     errorSpy.mockRestore()
   })
@@ -296,6 +310,7 @@ describe('handler execution', () => {
     )
 
     const result = await action()
+
     expect(result).toStrictEqual({
       error: {
         code: 'SERVER_ERROR',
@@ -331,7 +346,9 @@ describe('handler execution', () => {
     )
 
     const result = await action()
+
     expect(result.success).toBeFalsy()
+
     if (!result.success) {
       expect(result.error.code).toBe('SERVER_ERROR')
       expect(result.error.ctx).toStrictEqual({ message: '{"code":"CUSTOM"}' })
@@ -341,9 +358,11 @@ describe('handler execution', () => {
 
 describe('input validation', () => {
   let errorSpy: ReturnType<typeof vi.spyOn>
+
   beforeEach(() => {
     errorSpy = vi.spyOn(console, 'error').mockImplementation(() => {})
   })
+
   afterEach(() => {
     errorSpy.mockRestore()
   })
@@ -358,11 +377,13 @@ describe('input validation', () => {
       },
       async ({ input }) => {
         expectTypeOf(input).toEqualTypeOf<{ name: string; count: number }>()
+
         return { doubled: input.count * 2 }
       },
     )
 
     const result = await action({ count: 3, name: 'test' })
+
     expect(result).toStrictEqual({
       output: { doubled: 6 },
       success: true,
@@ -388,6 +409,7 @@ describe('input validation', () => {
     fd.set('page', '42')
 
     const result = await action(fd)
+
     expect(result).toStrictEqual({
       output: { page: 42, title: 'Hello' },
       success: true,
@@ -407,6 +429,7 @@ describe('input validation', () => {
     const result = await action({ email: 'not-an-email' })
 
     expect(result.success).toBeFalsy()
+
     if (!result.success) {
       expect(result.error.code).toBe('VALIDATION_ERROR')
       expect(Array.isArray(result.error.ctx.issues)).toBeTruthy()
@@ -414,6 +437,7 @@ describe('input validation', () => {
         (result.error.ctx.issues as { message: string }[]).length,
       ).toBeGreaterThan(0)
     }
+
     expect(errorSpy).toHaveBeenCalledWith(
       expect.stringContaining('Invalid input'),
       expect.anything(),
@@ -433,6 +457,7 @@ describe('input validation', () => {
     )
 
     const result = await action({ id: 'not-a-uuid' })
+
     expect(result).toStrictEqual({
       error: {
         code: 'VALIDATION_ERROR',
@@ -445,9 +470,11 @@ describe('input validation', () => {
 
 describe('assertsNoThrow fallbacks', () => {
   let errorSpy: ReturnType<typeof vi.spyOn>
+
   beforeEach(() => {
     errorSpy = vi.spyOn(console, 'error').mockImplementation(() => {})
   })
+
   afterEach(() => {
     errorSpy.mockRestore()
   })
@@ -467,6 +494,7 @@ describe('assertsNoThrow fallbacks', () => {
     const result = await action({ email: 'bad' })
 
     expect(result.success).toBeFalsy()
+
     if (!result.success) {
       expect(result.error.code).toBe('VALIDATION_ERROR')
       expect(Array.isArray(result.error.ctx.issues)).toBeTruthy()
@@ -474,6 +502,7 @@ describe('assertsNoThrow fallbacks', () => {
         (result.error.ctx.issues as { message: string }[]).length,
       ).toBeGreaterThan(0)
     }
+
     expect(errorSpy).toHaveBeenCalledWith(
       expect.stringContaining('onInputValidationError'),
     )
@@ -563,6 +592,7 @@ describe('tagged errors', () => {
     )
 
     const result = await action()
+
     expect(result).toStrictEqual({
       error: {
         code: 'CONFLICT',
