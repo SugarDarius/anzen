@@ -183,7 +183,7 @@ const items: PopoverItem[] = [
       <AiPlatformItem
         key='open-in-cursor'
         href={url}
-        title='Open in Cursor'
+        title='Open in Cursor / Grok Build'
         icon={
           <svg
             fill='currentColor'
@@ -357,7 +357,7 @@ export function PageActions({
         </PopoverTrigger>
       </div>
       <PopoverContent
-        className='flex flex-col rounded-md'
+        className='flex w-fit flex-col rounded-md'
         align='end'
         sideOffset={8}
       >
